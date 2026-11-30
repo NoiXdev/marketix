@@ -3,6 +3,7 @@
 .env
 .env.backup
 .env.production
+.env.local
 .phpactor.json
 .phpunit.result.cache
 /.fleet
@@ -39,3 +40,7 @@ custom-domains.yml
 /.ddev/seq/
 
 .superpowers/
+
+
+##dev sync
+.ddev/ddev-sync.yaml
