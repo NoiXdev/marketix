@@ -1,4 +1,16 @@
-## [2.10.2](https://github.com/NoiXdev/marketix/compare/v2.10.1...v) (2026-11-19)
+## [2.10.3](https://github.com/NoiXdev/marketix/compare/v2.10.2...v) (2026-12-17)
+
+
+### Features
+
+* init ddev sync addon ([eae5722](https://github.com/NoiXdev/marketix/commit/eae57221c1c90bd00ccfa95741d077c092626139))
+
+
+### Bug Fixes
+
+* **docker:** require PHP 8.4.29 base image ([7553e89](https://github.com/NoiXdev/marketix/commit/7553e89b239e0524231d1013ac3401caacb6ecc0))
+
+## [2.10.2](https://github.com/NoiXdev/marketix/compare/v2.10.1...v2.10.2) (2026-11-19)
 
 ## [2.10.1](https://github.com/NoiXdev/marketix/compare/v2.10.0...v2.10.1) (2026-10-28)
 
