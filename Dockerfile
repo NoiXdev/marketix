@@ -29,12 +29,14 @@ WORKDIR /app
 # the `apt-get upgrade` below cannot patch it — only a rebuilt base image can.
 # Fail the build rather than ship a vulnerable runtime; the guard clears itself
 # as soon as the build pulls a base image with a patched PHP.
-ARG MIN_PHP_VERSION=8.4.27
+# Raised to the latest 8.4 patch release so a stale cached base image can't
+# silently ship an older PHP.
+ARG MIN_PHP_VERSION=8.4.29
 
 RUN set -eu; \
     actual="$(php -r 'echo PHP_VERSION;')"; \
     if [ "$(php -r 'echo version_compare(PHP_VERSION, "'"${MIN_PHP_VERSION}"'", ">=") ? "ok" : "old";')" != "ok" ]; then \
-        echo "FATAL: base image ships PHP ${actual}, need >= ${MIN_PHP_VERSION} (CVE-2026-109618/109619)." >&2; \
+        echo "FATAL: base image ships PHP ${actual}, need >= ${MIN_PHP_VERSION}." >&2; \
         echo "Wait for dunglas/frankenphp to republish 1-php8.4, then rebuild with --pull." >&2; \
         exit 1; \
     fi
