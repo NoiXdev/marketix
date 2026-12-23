@@ -55,14 +55,75 @@ class DomainStatusCheckerTest extends TestCase
         $this->assertTrue($result['ssl_ok']);
     }
 
-    public function test_dns_fails_when_ips_disjoint(): void
+    public function test_dns_fails_when_ips_disjoint_and_the_app_does_not_answer(): void
+    {
+        config(['app.domain' => 'app.test']);
+        Http::fake(['*' => Http::response(['app' => 'someone-else'], 200)]);
+
+        $checker = new DomainStatusChecker(
+            $this->resolver(['go.example.com' => ['9.9.9.9'], 'app.test' => ['1.2.3.4']]),
+            $this->certReader(null),
+        );
+
+        $result = $checker->check(new Domain(['name' => 'go.example.com']));
+
+        $this->assertFalse($result['dns_ok']);
+    }
+
+    public function test_dns_passes_behind_a_proxy_when_the_app_answers(): void
     {
         config(['app.domain' => 'app.test']);
         Http::fake(['*' => Http::response(['app' => 'marketix'], 200)]);
 
         $checker = new DomainStatusChecker(
-            $this->resolver(['go.example.com' => ['9.9.9.9'], 'app.test' => ['1.2.3.4']]),
-            $this->certReader(['valid_to' => Carbon::now()->addYear()->timestamp, 'cn' => 'go.example.com', 'san' => ['go.example.com']]),
+            $this->resolver(['go.example.com' => ['188.114.96.2'], 'app.test' => ['1.2.3.4']]),
+            $this->certReader(null),
+        );
+
+        $result = $checker->check(new Domain(['name' => 'go.example.com']));
+
+        $this->assertTrue($result['dns_ok']);
+    }
+
+    public function test_dns_passes_when_the_app_host_resolves_to_loopback(): void
+    {
+        config(['app.domain' => 'app.test']);
+        Http::fake(['*' => Http::response(['app' => 'marketix'], 200)]);
+
+        $checker = new DomainStatusChecker(
+            $this->resolver(['go.example.com' => ['1.2.3.4'], 'app.test' => ['127.0.1.1']]),
+            $this->certReader(null),
+        );
+
+        $result = $checker->check(new Domain(['name' => 'go.example.com']));
+
+        $this->assertTrue($result['dns_ok']);
+    }
+
+    public function test_dns_passes_on_matching_ips_before_the_app_is_reachable(): void
+    {
+        config(['app.domain' => 'app.test']);
+        Http::fake(['*' => Http::response('', 503)]);
+
+        $checker = new DomainStatusChecker(
+            $this->resolver(['go.example.com' => ['1.2.3.4'], 'app.test' => ['1.2.3.4']]),
+            $this->certReader(null),
+        );
+
+        $result = $checker->check(new Domain(['name' => 'go.example.com']));
+
+        $this->assertTrue($result['dns_ok']);
+        $this->assertFalse($result['reachable_ok']);
+    }
+
+    public function test_dns_fails_when_the_domain_does_not_resolve(): void
+    {
+        config(['app.domain' => 'app.test']);
+        Http::fake(['*' => Http::response(['app' => 'marketix'], 200)]);
+
+        $checker = new DomainStatusChecker(
+            $this->resolver(['go.example.com' => [], 'app.test' => ['1.2.3.4']]),
+            $this->certReader(null),
         );
 
         $result = $checker->check(new Domain(['name' => 'go.example.com']));
