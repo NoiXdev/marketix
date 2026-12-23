@@ -19,11 +19,15 @@ class DomainStatusChecker
     public function check(Domain $domain): array
     {
         $details = [];
+        $reachable = $this->checkReachable($domain->name, $details);
 
         return [
-            'dns_ok' => $this->checkDns($domain->name, $details),
+            // Behind a proxy such as Cloudflare the domain resolves to the proxy's
+            // IPs, and the app host may resolve to loopback on the server itself.
+            // An answer from this app proves the DNS setup works either way.
+            'dns_ok' => $this->checkDns($domain->name, $details) || $reachable,
             'ssl_ok' => $this->checkSsl($domain->name, $details),
-            'reachable_ok' => $this->checkReachable($domain->name, $details),
+            'reachable_ok' => $reachable,
             'check_details' => $details,
         ];
     }
