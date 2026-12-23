@@ -2,9 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\CheckDomainStatusJob;
 use App\Jobs\RegenerateTraefikConfigJob;
 use App\Models\Domain;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Symfony\Component\Yaml\Yaml;
 use Tests\TestCase;
 
@@ -67,10 +70,73 @@ class RegenerateTraefikConfigJobTest extends TestCase
         ], $http['services']);
     }
 
+    public function test_a_new_domain_is_part_of_the_config_written_on_creation(): void
+    {
+        $this->runTraefikJobOnDispatch();
+
+        Domain::factory()->create(['name' => 'new.example.com']);
+
+        $this->assertSame(['custom-new-example-com'], $this->writtenRouters());
+    }
+
+    public function test_renaming_a_domain_writes_the_new_name(): void
+    {
+        $this->runTraefikJobOnDispatch();
+        $domain = Domain::factory()->create(['name' => 'old.example.com']);
+
+        $domain->update(['name' => 'renamed.example.com']);
+
+        $this->assertSame(['custom-renamed-example-com'], $this->writtenRouters());
+    }
+
+    public function test_deleting_a_domain_removes_its_route(): void
+    {
+        $this->runTraefikJobOnDispatch();
+        $domain = Domain::factory()->create(['name' => 'gone.example.com']);
+
+        $domain->delete();
+
+        $this->assertSame([], $this->writtenRouters());
+    }
+
+    public function test_the_job_waits_for_a_surrounding_transaction_to_commit(): void
+    {
+        $this->runTraefikJobOnDispatch();
+
+        DB::transaction(function () {
+            Domain::factory()->create(['name' => 'tx.example.com']);
+
+            $this->assertSame('', file_get_contents($this->file));
+        });
+
+        $this->assertSame(['custom-tx-example-com'], $this->writtenRouters());
+    }
+
+    public function test_updating_other_attributes_does_not_regenerate_the_config(): void
+    {
+        $domain = Domain::factory()->create();
+        Queue::fake();
+
+        $domain->update(['last_checked_at' => now()]);
+
+        Queue::assertNotPushed(RegenerateTraefikConfigJob::class);
+    }
+
+    /** Undo the base TestCase fake so the job really runs, on the sync queue. */
+    private function runTraefikJobOnDispatch(): void
+    {
+        Queue::fake([CheckDomainStatusJob::class]);
+    }
+
     private function generate(): array
     {
         (new RegenerateTraefikConfigJob)->handle();
 
         return Yaml::parseFile($this->file)['http'];
+    }
+
+    private function writtenRouters(): array
+    {
+        return array_keys(Yaml::parseFile($this->file)['http']['routers']);
     }
 }

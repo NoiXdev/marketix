@@ -8,30 +8,36 @@ use App\Models\Domain;
 
 class DomainObserver
 {
-    public function creating(Domain $domain): void
-    {
-        RegenerateTraefikConfigJob::dispatch();
-    }
-
     public function created(Domain $domain): void
     {
+        $this->regenerateTraefikConfig();
+
         CheckDomainStatusJob::dispatch($domain);
     }
 
-    public function updating(Domain $domain): void
+    public function updated(Domain $domain): void
     {
-        if ($domain->isDirty('name')) {
-            RegenerateTraefikConfigJob::dispatch();
+        if ($domain->wasChanged('name')) {
+            $this->regenerateTraefikConfig();
         }
     }
 
     public function deleted(Domain $domain): void
     {
-        RegenerateTraefikConfigJob::dispatch();
+        $this->regenerateTraefikConfig();
     }
 
     public function forceDeleted(Domain $domain): void
     {
-        RegenerateTraefikConfigJob::dispatch();
+        $this->regenerateTraefikConfig();
+    }
+
+    /**
+     * The job rebuilds the file from the database, so it must only run once the
+     * change is committed. Otherwise a fast worker writes the previous state.
+     */
+    private function regenerateTraefikConfig(): void
+    {
+        RegenerateTraefikConfigJob::dispatch()->afterCommit();
     }
 }
