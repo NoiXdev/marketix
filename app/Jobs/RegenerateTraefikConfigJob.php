@@ -17,6 +17,7 @@ class RegenerateTraefikConfigJob implements ShouldQueue
     public function handle(): void
     {
         $domains = Domain::all()->pluck('name');
+        $service = config('services.traefik.service');
 
         $config = ['http' => ['routers' => [], 'services' => []]];
 
@@ -25,14 +26,14 @@ class RegenerateTraefikConfigJob implements ShouldQueue
 
             $config['http']['routers'][$key] = [
                 'rule' => "Host(`{$domain}`)",
-                'entrypoints' => ['websecure'],
-                'service' => 'laravel-app',
-                'tls' => ['certResolver' => 'letsencrypt'],
+                'entrypoints' => [config('services.traefik.entrypoint')],
+                'service' => $service,
+                'tls' => ['certResolver' => config('services.traefik.cert_resolver')],
             ];
         }
 
         // Central service always points at the Laravel/Octane container.
-        $config['http']['services']['laravel-app'] = [
+        $config['http']['services'][$service] = [
             'loadBalancer' => [
                 'servers' => [['url' => config('services.traefik.app_url')]],
             ],

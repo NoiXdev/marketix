@@ -45,6 +45,12 @@ return [
         'dynamic_file' => env('TRAEFIK_DYNAMIC_FILE', base_path('custom-domains.yml')),
         // Internal URL Traefik uses to reach this app (Octane listens on 8000).
         'app_url' => env('TRAEFIK_APP_URL', 'http://app:8000'),
+        // Names written for custom domains. The entrypoint and cert resolver must
+        // exist in Traefik's static config; the service name only has to be unique
+        // when several apps share one Traefik.
+        'entrypoint' => env('TRAEFIK_ENTRYPOINT', 'websecure'),
+        'cert_resolver' => env('TRAEFIK_CERT_RESOLVER', 'letsencrypt'),
+        'service' => env('TRAEFIK_SERVICE', 'laravel-app'),
     ],
 
     'favicon' => [
