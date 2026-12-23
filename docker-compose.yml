@@ -148,6 +148,13 @@ services:
       - marketix_internal
     command: ["php", "artisan", "horizon"]
     stop_signal: SIGTERM # let Horizon shut down workers gracefully
+    # The image's default healthcheck probes port 8000, which only `app` serves.
+    healthcheck:
+      test: ["CMD", "php", "artisan", "horizon:status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
     volumes:
       - storage:/app/storage
       - traefik_dynamic:/traefik # RegenerateTraefikConfigJob runs here, on the queue
@@ -171,6 +178,13 @@ services:
     networks:
       - marketix_internal
     command: ["php", "artisan", "schedule:work"]
+    # Healthy once the entrypoint has replaced itself with `php artisan schedule:work`.
+    healthcheck:
+      test: ["CMD", "grep", "-qx", "php", "/proc/1/comm"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
     volumes:
       - storage:/app/storage
     depends_on:
