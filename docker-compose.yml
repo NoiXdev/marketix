@@ -42,6 +42,11 @@ x-app-env: &app-env
   # the path is shared with the traefik container via the traefik_dynamic volume.
   TRAEFIK_DYNAMIC_FILE: /traefik/custom-domains.yml
   TRAEFIK_APP_URL: 'http://app:8000'
+  # Only change these when using an existing Traefik instead of the bundled one,
+  # which defines the entrypoint `websecure` and the resolver `letsencrypt`.
+  TRAEFIK_ENTRYPOINT: ${TRAEFIK_ENTRYPOINT:-websecure}
+  TRAEFIK_CERT_RESOLVER: ${TRAEFIK_CERT_RESOLVER:-letsencrypt}
+  TRAEFIK_SERVICE: ${TRAEFIK_SERVICE:-laravel-app}
 
 services:
   # ---------------------------------------------------------------------------
@@ -106,8 +111,8 @@ services:
       - traefik.docker.network=web
       # HTTPS Router — primary application host (APP_DOMAIN from env)
       - traefik.http.routers.marketix.rule=Host(`${APP_DOMAIN}`)
-      - traefik.http.routers.marketix.entrypoints=websecure
-      - traefik.http.routers.marketix.tls.certresolver=letsencrypt
+      - traefik.http.routers.marketix.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.marketix.tls.certresolver=${TRAEFIK_CERT_RESOLVER:-letsencrypt}
       - traefik.http.services.marketix.loadbalancer.server.port=8000
       # Watchtower auto-updates this container when noixdev/marketix:latest changes.
       - com.centurylinklabs.watchtower.enable=true
