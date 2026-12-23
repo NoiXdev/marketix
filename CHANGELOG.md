@@ -1,4 +1,18 @@
-## [2.10.4](https://github.com/NoiXdev/marketix/compare/v2.10.3...v) (2026-12-23)
+## [2.11.0](https://github.com/NoiXdev/marketix/compare/v2.10.4...v) (2026-12-23)
+
+
+### Features
+
+* **traefik:** make entrypoint, cert resolver and service name configurable ([b031eeb](https://github.com/NoiXdev/marketix/commit/b031eeb110e0acae6d1d174c8902d3de7bc68ba9))
+
+
+### Bug Fixes
+
+* **docker:** let the queue worker write the Traefik routes ([efadb7b](https://github.com/NoiXdev/marketix/commit/efadb7b5046b1cdf6005af14cee3e21604c0014b))
+* **domains:** report DNS as ok when the domain reaches the app ([48d1f51](https://github.com/NoiXdev/marketix/commit/48d1f5124d0b45f38e5759f2bc2c19fcf593ede9))
+* **traefik:** regenerate routes only after the domain is saved ([dcd1baf](https://github.com/NoiXdev/marketix/commit/dcd1bafb2e5334b99ed0f2948d9b49ca687cde90))
+
+## [2.10.4](https://github.com/NoiXdev/marketix/compare/v2.10.3...v2.10.4) (2026-12-23)
 
 ## [2.10.3](https://github.com/NoiXdev/marketix/compare/v2.10.2...v2.10.3) (2026-12-17)
 
