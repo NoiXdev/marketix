@@ -80,6 +80,23 @@ services:
       - web
 
   # ---------------------------------------------------------------------------
+  # One-shot: makes the traefik_dynamic volume writable for www-data (uid 33).
+  # The app containers run as www-data, so without this
+  # RegenerateTraefikConfigJob cannot write custom-domains.yml.
+  # ---------------------------------------------------------------------------
+  traefik-permissions:
+    image: noixdev/marketix:latest
+    user: "0:0"
+    entrypoint: ["chown", "-R", "33:33", "/traefik"]
+    command: []
+    healthcheck:
+      disable: true
+    restart: "no"
+    network_mode: none
+    volumes:
+      - traefik_dynamic:/traefik
+
+  # ---------------------------------------------------------------------------
   # Web app — FrankenPHP + Laravel Octane (built from the repo Dockerfile).
   # The entrypoint waits for the DB, caches config/views, and runs migrations.
   # ---------------------------------------------------------------------------
@@ -133,6 +150,7 @@ services:
     stop_signal: SIGTERM # let Horizon shut down workers gracefully
     volumes:
       - storage:/app/storage
+      - traefik_dynamic:/traefik # RegenerateTraefikConfigJob runs here, on the queue
     depends_on:
       app:
         condition: service_healthy # ensures migrations have run first
