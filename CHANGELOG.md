@@ -1,4 +1,6 @@
-## [2.10.3](https://github.com/NoiXdev/marketix/compare/v2.10.2...v) (2026-12-17)
+## [2.10.4](https://github.com/NoiXdev/marketix/compare/v2.10.3...v) (2026-12-23)
+
+## [2.10.3](https://github.com/NoiXdev/marketix/compare/v2.10.2...v2.10.3) (2026-12-17)
 
 
 ### Features
