@@ -1,4 +1,13 @@
-## [2.11.0](https://github.com/NoiXdev/marketix/compare/v2.10.4...v) (2026-12-23)
+## [2.11.1](https://github.com/NoiXdev/marketix/compare/v2.11.0...v) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** patch vulnerable composer packages ([f6fb3a0](https://github.com/NoiXdev/marketix/commit/f6fb3a00cf7995c599e6633e86bd7403204c9c3a))
+* **deps:** patch vulnerable npm packages ([0a89a0f](https://github.com/NoiXdev/marketix/commit/0a89a0f0aea07be1e4839680e5a50e78040164d4))
+* **docker:** give horizon and scheduler their own healthchecks ([1e403ef](https://github.com/NoiXdev/marketix/commit/1e403efe0e44a8ff720e0f6ed86e2bbb6e938131))
+
+## [2.11.0](https://github.com/NoiXdev/marketix/compare/v2.10.4...v2.11.0) (2026-12-23)
 
 
 ### Features
